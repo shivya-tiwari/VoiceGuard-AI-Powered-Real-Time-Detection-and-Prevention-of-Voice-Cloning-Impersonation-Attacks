@@ -1,0 +1,413 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design Tokens — Red-Black Security Console ────────────────────── */
+:root {
+  color-scheme: dark;
+
+  --bg: 9 9 11;             /* #09090b obsidian black */
+  --bg-surface: 11 11 14;   /* #0b0b0e main workspace canvas */
+  --bg-elevated: 19 19 23;  /* #131317 elevated panel */
+  --bg-card-rgb: 16 16 20;  /* #101014 card bg */
+
+  /* Frame + page backdrop */
+  --page-bg: 6 6 8;         /* #060608 deep jet black */
+  --frame-bg: 8 8 10;       /* #08080a console shell */
+  --frame-border: 28 28 34; /* #1c1c22 hairline border */
+
+  --text-primary: 245 245 247;
+  --text-secondary: 161 161 170;  /* #a1a1aa */
+  --text-muted: 113 113 122;      /* #71717a */
+  --text-inverse: 10 10 12;
+
+  --border: 36 36 42;       /* #24242a */
+  --border-strong: 52 52 60;
+  --border-subtle: 27 27 33;
+
+  /* Card bg alias */
+  --bg-card: 16 16 20;
+
+  /* Accent: crimson red — threat defense console */
+  --accent: 225 29 72;      /* #e11d48 rose-600 crimson */
+  --accent-hover: 190 18 60;/* #be123c */
+  --accent-muted: 225 29 72;
+  --accent-soft: 251 113 133;/* #fb7185 */
+
+  /* Risk bands */
+  --risk-low: 34 197 94;        /* emerald — authentic / secure */
+  --risk-low-a: 0.12;
+  --risk-medium: 245 158 11;    /* amber — anomaly */
+  --risk-medium-a: 0.12;
+  --risk-high: 249 115 22;      /* orange-red — cloned */
+  --risk-high-a: 0.14;
+  --risk-critical: 239 68 68;   /* bright red — definite clone */
+  --risk-critical-a: 0.16;
+
+  --status-online: 34 197 94;
+  --status-offline: 239 68 68;
+
+  /* Surfaces */
+  --card-bg: rgba(16, 16, 20, 1);
+  --rail-bg: rgba(8, 8, 10, 1);
+  --topbar-bg: rgba(8, 8, 10, 0.96);
+  --hover-bg: rgba(255, 255, 255, 0.04);
+  --hover-bg-strong: rgba(225, 29, 72, 0.1);
+}
+
+.light {
+  color-scheme: light;
+  --bg: 248 248 250;
+  --bg-surface: 243 243 246;
+  --bg-elevated: 255 255 255;
+  --bg-card-rgb: 255 255 255;
+
+  --page-bg: 242 242 245;
+  --frame-bg: 255 255 255;
+  --frame-border: 228 228 234;
+
+  --text-primary: 18 18 22;
+  --text-secondary: 92 92 104;
+  --text-muted: 136 136 148;
+  --text-inverse: 255 255 255;
+
+  --border: 222 222 228;
+  --border-strong: 210 210 218;
+  --border-subtle: 232 232 238;
+  --divider-strong: 150 150 155;
+
+  --bg-card: 255 255 255;
+
+  --accent: 220 38 38;
+  --accent-hover: 185 28 28;
+  --accent-muted: 220 38 38;
+  --accent-soft: 239 68 68;
+
+  --risk-low: 22 163 74;
+  --risk-medium: 217 119 6;
+  --risk-high: 234 88 12;
+  --risk-critical: 220 38 38;
+
+  --card-bg: rgba(255, 255, 255, 1);
+  --rail-bg: rgba(247, 247, 249, 1);
+  --topbar-bg: rgba(247, 247, 249, 0.95);
+  --hover-bg: rgba(0, 0, 0, 0.03);
+  --hover-bg-strong: rgba(220, 38, 38, 0.08);
+}
+
+/* ── Smooth theme cross-fade ───────────────────────────────────────── */
+/* Color-bearing surfaces/shapes interpolate when design tokens change
+   (theme switch, hover, focus). Existing, more specific transitions on
+   .btn/.card/etc. keep winning; transform/opacity are excluded so
+   animations don't lag. `color` is deliberately OMITTED: it's inherited,
+   so transitioning it globally makes children re-chase their parent's
+   animated value every frame (a mid-transition "blink"). Text instead
+   snaps with the surface behind it, which reads cleaner. */
+@media (prefers-reduced-motion: no-preference) {
+  *,
+  *::before,
+  *::after {
+    transition-property:
+      background-color,
+      border-color,
+      box-shadow,
+      outline-color,
+      fill,
+      stroke;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+  }
+}
+
+/* Theme switch via the View Transitions API: a soft cross-fade across
+   the whole page so the color swap feels cohesive instead of a hard cut. */
+@supports (view-transition-name: root) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    animation: vox-theme-out 0.28s ease forwards;
+  }
+  ::view-transition-new(root) {
+    animation: vox-theme-in 0.28s ease forwards;
+  }
+}
+@keyframes vox-theme-out {
+  to { opacity: 0; }
+}
+@keyframes vox-theme-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  color: rgb(var(--text-primary));
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: rgb(var(--page-bg));
+}
+
+#root {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ── Focus ─────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Typography helpers ────────────────────────────────────────────── */
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: -0.01em;
+}
+
+/* ── Card ──────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.light .card {
+  border-color: rgba(0, 0, 0, 0.07);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Native select/option dark-mode fix ───────────────────────────── */
+select.input option,
+select option {
+  background: rgb(var(--bg-elevated));
+  color: rgb(var(--text-primary));
+  padding: 8px;
+}
+.light select.input option,
+.light select option {
+  background: #fff;
+  color: rgb(var(--text-primary));
+}
+
+/* ── Button ────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: rgb(var(--accent));
+  color: #fff;
+  border-color: rgb(var(--accent));
+}
+.btn-primary:hover:not(:disabled) { background: rgb(var(--accent-hover)); }
+
+.btn-ghost {
+  background: transparent;
+  color: rgb(var(--text-secondary));
+  border-color: transparent;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--hover-bg-strong);
+  color: rgb(var(--text-primary));
+  border-color: transparent;
+}
+
+.btn-outline {
+  background: transparent;
+  color: rgb(var(--text-primary));
+  border-color: rgb(var(--border));
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--hover-bg);
+  border-color: rgb(var(--text-secondary));
+}
+
+.btn-danger {
+  background: rgb(var(--risk-critical));
+  color: #fff;
+  font-weight: 600;
+  border-color: rgb(185 28 28);
+}
+.btn-danger:hover:not(:disabled) {
+  background: rgb(185 28 28);
+}
+
+.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.75rem; }
+.btn-lg { padding: 0.625rem 1.25rem; font-size: 0.875rem; }
+
+/* ── Badge ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+/* ── Form inputs ───────────────────────────────────────────────────── */
+.input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgb(var(--border));
+  border-radius: 6px;
+  color: rgb(var(--text-primary));
+  font-size: 0.8125rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.input:focus {
+  border-color: rgb(var(--accent));
+}
+.input::placeholder { color: rgb(var(--text-muted)); }
+
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a9a9a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2rem;
+}
+
+/* ── Toggle switch ─────────────────────────────────────────────────── */
+.toggle { position: relative; display: inline-flex; width: 2.75rem; height: 1.5rem; cursor: pointer; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: rgb(var(--border));
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 1.125rem; height: 1.125rem;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.toggle input:checked + .toggle-slider { background: rgb(var(--accent)); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(1.15rem); }
+
+/* ── Animations ────────────────────────────────────────────────────── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter { animation: fadeIn 0.2s ease-out; }
+
+@keyframes alert-enter {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes alert-exit {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(50%); }
+}
+.alert-enter { animation: alert-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+.alert-exit { animation: alert-exit 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+/* ── Gauge transitions ─────────────────────────────────────────────── */
+.gauge-arc { transition: stroke-dashoffset 0.6s cubic-bezier(0.2,0.8,0.2,1), stroke 0.4s ease; }
+.score-number { transition: color 0.4s ease; font-variant-numeric: tabular-nums; }
+.signal-bar-fill { transition: width 0.5s cubic-bezier(0.2,0.8,0.2,1); }
+
+/* ── Risk gauge track (theme-aware, clearly visible) ───────────────── */
+.gauge-track { stroke: rgba(255, 255, 255, 0.14); }
+.light .gauge-track { stroke: rgba(0, 0, 0, 0.12); }
+.gauge-tick { stroke: rgba(255, 255, 255, 0.35); }
+.light .gauge-tick { stroke: rgba(0, 0, 0, 0.28); }
+
+/* ── Live mic visualizer ────────────────────────────────────── */
+@keyframes vox-ring {
+  0%   { transform: scale(0.55); opacity: 0.9; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes vox-beep {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.12); }
+}
+@keyframes vox-bar {
+  0%, 100% { transform: scaleY(0.25); }
+  50%      { transform: scaleY(1); }
+}
+.vox-bar {
+  transform-origin: bottom;
+  animation: vox-bar 1.15s ease-in-out infinite;
+}
+
+/* ── Reduced motion ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .card { transition: none !important; }
+  .gauge-arc, .score-number, .signal-bar-fill, .alert-enter { transition: none !important; }
+  * { scroll-behavior: auto !important; }
+}
+
+/* ── VoxDetect branded loader (equalizer bars pulse) ─────────── */
+.vox-load-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vox-load 1.1s ease-in-out infinite;
+}
+.vox-load-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vox-load-node 1.1s ease-in-out infinite;
+}
+@keyframes vox-load {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+  50%      { transform: scaleY(1); opacity: 1; }
+}
+@keyframes vox-load-node {
+  0%, 100% { transform: scale(0.75); opacity: 0.4; }
+  50%      { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vox-load-bar, .vox-load-node { animation: none !important; }
+}
