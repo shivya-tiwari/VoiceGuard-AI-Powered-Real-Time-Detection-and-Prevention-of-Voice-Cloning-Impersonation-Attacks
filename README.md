@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>VoxDetect</h1>
+<h1>VoiceGuard</h1>
 
 <p>
   <b>Real-Time Voice-Cloning Detection &amp; Prevention for Telephone Impersonation Attacks.</b><br />
@@ -26,7 +26,7 @@
 ## Contents
 
 - [The Problem](#the-problem)
-- [What VoxDetect Does](#what-voxdetect-does)
+- [What VoiceGuard Does](#what-voiceguard-does)
 - [Models We Use](#models-we-use)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -104,9 +104,9 @@ victim that the voice they hear is synthetic. This problem statement asks for a 
 that detects and prevents these **voice-cloning impersonation attacks in real time** —
 while the call is happening, not after the money has moved.
 
-## What VoxDetect Does
+## What VoiceGuard Does
 
-**VoxDetect is that real-time guard.** It sits where the call audio is available (a live
+**VoiceGuard is that real-time guard.** It sits where the call audio is available (a live
 mic in the demo; the incoming caller stream in production), scores the speaker while the
 call is live, and raises a 0–100 risk score the moment it sounds cloned.
 
