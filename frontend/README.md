@@ -1,4 +1,4 @@
-# VoxDetect Frontend Dashboard 🎙️🛡️
+# VoiceGuard Frontend Dashboard 🎙️🛡️
 
 This directory contains the web dashboard for **VoxDetect** (formerly VoiceGuard AI), a real-time AI-generated voice detection, voiceprint identification, and security analytics platform.
 
